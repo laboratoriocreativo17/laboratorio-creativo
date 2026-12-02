@@ -2,6 +2,12 @@ import { useState } from 'react'
 import { Icon } from './Illustrations.jsx'
 import { voiceSupport } from '../lib/voice.js'
 
+const MIC_ERRORS = {
+  'audio-capture': 'No encuentro un micrófono. Revisa que esté conectado y que el Mac le dé permiso a Chrome.',
+  network: 'El reconocimiento de voz necesita internet. Revisa tu conexión.',
+  'language-not-supported': 'Este navegador no reconoce español por voz.',
+}
+
 // Panel flotante del asistente de voz. Muestra qué está pasando (escuchando / hablando)
 // y lo último que entendió, para que también lo vea quien acompaña a la persona.
 export default function VoicePanel({ voice, commands, global, dictating, onRepeat, onHelp, onClose }) {
@@ -24,6 +30,8 @@ export default function VoicePanel({ voice, commands, global, dictating, onRepea
         <div className="vp-status">
           <strong>{status}</strong>
           {voice.heard && state !== 'off' && <span className="vp-heard">Te escuché: “{voice.heard}”</span>}
+          {!voice.heard && state === 'listening' && <span className="vp-heard">Di “ayuda” o “comenzar”. Aquí verás lo que entiendo.</span>}
+          {voice.micError && state !== 'off' && <span className="vp-error">{MIC_ERRORS[voice.micError] || `Problema con el micrófono (${voice.micError}).`}</span>}
           {state === 'off' && (
             <span className="vp-heard">
               {voiceSupport.listen ? 'Permite el micrófono para dar comandos.' : 'Para comandos de voz usa Chrome, Edge o Safari.'}

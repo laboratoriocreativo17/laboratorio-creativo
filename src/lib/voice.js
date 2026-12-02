@@ -95,6 +95,7 @@ export function useVoice(onHeard) {
   const [listening, setListening] = useState(false)
   const [heard, setHeard] = useState('')
   const [micBlocked, setMicBlocked] = useState(false)
+  const [micError, setMicError] = useState('')
   const [rate, setRateState] = useState(1)
 
   const enabledRef = useRef(false)
@@ -106,6 +107,7 @@ export function useVoice(onHeard) {
   const rateRef = useRef(1)
   const cbRef = useRef(onHeard)
   cbRef.current = onHeard
+  const uttsRef = useRef([]) // Chrome borra las frases si nadie las guarda y nunca avisa que terminó
   const micBlockedRef = useRef(false)
   micBlockedRef.current = micBlocked
 
@@ -118,9 +120,28 @@ export function useVoice(onHeard) {
     return () => synth.removeEventListener?.('voiceschanged', h)
   }, [])
 
+  // Vigilante: si el navegador ya no está hablando pero no avisó, lo marcamos como terminado.
+  useEffect(() => {
+    if (!synth) return
+    let quietSince = 0
+    const t = setInterval(() => {
+      if (!speakingRef.current) { quietSince = 0; return }
+      if (synth.speaking || synth.pending) { quietSince = 0; return }
+      if (!quietSince) { quietSince = Date.now(); return }
+      if (Date.now() - quietSince > 600) {
+        speakingRef.current = false
+        speakEndRef.current = Date.now()
+        uttsRef.current = []
+        setSpeaking(false)
+      }
+    }, 300)
+    return () => clearInterval(t)
+  }, [])
+
   const stop = useCallback(() => {
     genRef.current += 1
     synth?.cancel()
+    uttsRef.current = []
     speakingRef.current = false
     speakEndRef.current = Date.now()
     setSpeaking(false)
@@ -131,6 +152,7 @@ export function useVoice(onHeard) {
     if (!append) {
       genRef.current += 1
       synth.cancel()
+      uttsRef.current = []
       spokenRef.current = ''
     }
     const gen = genRef.current
@@ -157,6 +179,7 @@ export function useVoice(onHeard) {
       }
       u.onend = done
       u.onerror = done
+      uttsRef.current.push(u)
       synth.speak(u)
     })
   }, [])
@@ -164,10 +187,12 @@ export function useVoice(onHeard) {
   // ¿Lo que "escuchamos" es en realidad la app hablándose a sí misma?
   // Mientras habla: cualquier frase que esté en el texto leído se ignora.
   // Justo después: solo se ignoran frases largas (los comandos cortos sí pasan).
+  // Un comando de una sola palabra ("comenzar", "siguiente") siempre se atiende.
   const isEcho = (t) => {
     if (t.length < 3 || !spokenRef.current.includes(t)) return false
-    if (speakingRef.current) return true
-    return Date.now() - speakEndRef.current < 700 && t.split(' ').length >= 3
+    const words = t.split(' ').length
+    if (speakingRef.current) return words >= 2
+    return Date.now() - speakEndRef.current < 700 && words >= 3
   }
 
   const startListening = useCallback(() => {
@@ -175,13 +200,17 @@ export function useVoice(onHeard) {
     const r = new Recognition()
     r.lang = 'es-CO'
     r.continuous = true
-    r.interimResults = false
+    r.interimResults = true
     r.maxAlternatives = 3
-    r.onstart = () => setListening(true)
+    r.onstart = () => { setListening(true); setMicError('') }
     r.onresult = (e) => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const res = e.results[i]
-        if (!res.isFinal) continue
+        if (!res.isFinal) {
+          // Mostramos lo que va oyendo, para saber que el micrófono funciona.
+          setHeard(res[0].transcript.trim() + '…')
+          continue
+        }
         const alts = Array.from(res).map((a) => normalize(a.transcript)).filter(Boolean)
         if (!alts.length) continue
         const main = alts[0]
@@ -198,6 +227,7 @@ export function useVoice(onHeard) {
       }
     }
     r.onerror = (e) => {
+      if (e.error !== 'no-speech' && e.error !== 'aborted') setMicError(e.error)
       if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
         setMicBlocked(true)
         enabledRef.current && speak('No tengo permiso para usar el micrófono. Igual puedo leerte cada pantalla; para dar comandos, permite el micrófono en el navegador.')
@@ -241,5 +271,5 @@ export function useVoice(onHeard) {
 
   useEffect(() => () => { enabledRef.current = false; synth?.cancel(); try { recRef.current?.abort() } catch { /* nada */ } }, [])
 
-  return { enabled, enable, disable, speak, stop, speaking, listening, heard, micBlocked, rate, setRate }
+  return { enabled, enable, disable, speak, stop, speaking, listening, heard, micBlocked, micError, rate, setRate }
 }

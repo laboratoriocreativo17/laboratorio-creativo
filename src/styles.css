@@ -493,3 +493,4 @@ textarea:focus { outline: none; border-color: var(--lilac); box-shadow: 0 0 0 4p
 /* El foco que ponemos en los títulos al cambiar de pantalla es para lectores de pantalla: no hace falta el recuadro */
 h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 .app.voice-on .main { padding-bottom: 190px; }
+.vp-error { font-size: 0.8rem; color: var(--rose-ink); margin-top: 2px; }
