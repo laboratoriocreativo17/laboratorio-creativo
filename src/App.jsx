@@ -170,22 +170,21 @@ export default function App() {
       voice.disable()
       voice.speak('Asistente de voz desactivado. Para activarlo otra vez, presiona Alt más V.')
     } else {
+      // En celulares la voz solo arranca si la primera frase sale en el mismo toque: por eso hablamos aquí mismo.
       justEnabledRef.current = true
       voice.enable()
+      const intro = voiceSupport.listen
+        ? 'Asistente de voz activado. Te leeré cada pantalla y puedes hablarme con palabras sencillas. Si el navegador te pide permiso para usar el micrófono, acéptalo. Cuando termine de hablar sonará un tono corto: ese es tu turno para hablar. Para que deje de hablar antes, di “silencio” o presiona Escape. '
+        : 'Asistente de voz activado. Este navegador no permite comandos por voz, pero te leeré cada pantalla. Para usar comandos de voz, abre la página en Chrome, Edge o Safari. '
+      voice.speak(intro + script.narration)
     }
   }
 
   // Lee cada pantalla (y cada paso del tutorial) cuando el asistente está activo.
   useEffect(() => {
     if (!voice.enabled) return
-    let intro = ''
-    if (justEnabledRef.current) {
-      justEnabledRef.current = false
-      intro = voiceSupport.listen
-        ? 'Asistente de voz activado. Te leeré cada pantalla y puedes hablarme con palabras sencillas. Si el navegador te pide permiso para usar el micrófono, acéptalo. Para que deje de hablar, di “silencio” o presiona Escape. '
-        : 'Asistente de voz activado. Este navegador no permite comandos por voz, pero te leeré cada pantalla. Para usar comandos de voz, abre la página en Chrome, Edge o Safari. '
-    }
-    const t = setTimeout(() => voice.speak(intro + script.narration), intro ? 150 : 450)
+    if (justEnabledRef.current) { justEnabledRef.current = false; return } // ya se leyó al activar
+    const t = setTimeout(() => voice.speak(script.narration), 450)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen, tutorialStep, voice.enabled])

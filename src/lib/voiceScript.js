@@ -19,12 +19,12 @@ function numberIn(t, words) {
 }
 
 const TECH_ALIASES = {
-  grafito: ['grafito', 'lapiz', 'lapices', 'dibujo con grafito', 'dibujo'],
+  grafito: ['grafito', 'grafitos', 'grafico', 'graffiti', 'grafiti', 'grafica', 'lapiz', 'lapices', 'dibujo con grafito', 'dibujo'],
   acuarela: ['acuarela', 'acuarelas'],
   cafe: ['cafe', 'pintura con cafe'],
-  puntillismo: ['puntillismo', 'puntillado', 'puntos'],
-  estencil: ['estencil', 'stencil', 'estensil', 'extensil', 'esten sil'],
-  serigrafia: ['serigrafia', 'cerigrafia', 'seri grafia'],
+  puntillismo: ['puntillismo', 'puntillista', 'puntillado', 'puntos', 'puntismo'],
+  estencil: ['estencil', 'stencil', 'estensil', 'extensil', 'esten sil', 'esencial', 'estencilado', 'plantilla'],
+  serigrafia: ['serigrafia', 'cerigrafia', 'seri grafia', 'serigrafias', 'sergio grafia'],
 }
 function techniqueIn(t) {
   for (const [id, aliases] of Object.entries(TECH_ALIASES)) if (hasAny(t, aliases)) return id
@@ -237,6 +237,6 @@ export function helpText(commands, global) {
   const glob = global.filter((c) => c.say).map((c) => c.say)
   return (
     (local.length ? 'En esta pantalla puedes decir: ' + local.join('; ') + '. ' : '') +
-    'Y en cualquier momento: ' + glob.join('; ') + '. También puedes usar el teclado: Alt más V activa o apaga la voz, y Escape la silencia.'
+    'Y en cualquier momento: ' + glob.join('; ') + '. Habla después del tono corto: mientras yo hablo no te escucho, salvo si dices “silencio”. También puedes usar el teclado: Alt más V activa o apaga la voz, y Escape la silencia.'
   )
 }

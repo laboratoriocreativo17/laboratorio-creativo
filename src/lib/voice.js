@@ -60,7 +60,7 @@ let audioCtx = null
 export function earcon(kind = 'ok') {
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)()
-    const notes = { ok: [660, 880], miss: [330, 262], on: [523, 659, 784], off: [784, 523] }[kind] || [660]
+    const notes = { ok: [660, 880], miss: [330, 262], on: [523, 659, 784], off: [784, 523], turn: [988] }[kind] || [660]
     notes.forEach((f, i) => {
       const o = audioCtx.createOscillator()
       const g = audioCtx.createGain()
@@ -107,6 +107,7 @@ export function useVoice(onHeard) {
   const rateRef = useRef(1)
   const cbRef = useRef(onHeard)
   cbRef.current = onHeard
+  const turnPendingRef = useRef(false)
   const uttsRef = useRef([]) // Chrome borra las frases si nadie las guarda y nunca avisa que terminó
   const micBlockedRef = useRef(false)
   micBlockedRef.current = micBlocked
@@ -120,6 +121,26 @@ export function useVoice(onHeard) {
     return () => synth.removeEventListener?.('voiceschanged', h)
   }, [])
 
+  // Terminó de hablar: reiniciamos el micrófono (así no se mezcla el eco con lo que diga la persona)
+  // y cuando vuelve a escuchar suena un tono corto: "tu turno".
+  const endTurnRef = useRef(() => {})
+  endTurnRef.current = () => {
+    if (!speakingRef.current) return
+    speakingRef.current = false
+    speakEndRef.current = Date.now()
+    uttsRef.current = []
+    setSpeaking(false)
+    if (!enabledRef.current) return
+    turnPendingRef.current = true
+    if (recRef.current) {
+      try { recRef.current.abort() } catch { /* se reinicia solo */ }
+    }
+    // Seguro: si el micrófono no se reinicia, igual devolvemos el turno.
+    setTimeout(() => {
+      if (turnPendingRef.current && !speakingRef.current) { turnPendingRef.current = false; earcon('turn') }
+    }, 1500)
+  }
+
   // Vigilante: si el navegador ya no está hablando pero no avisó, lo marcamos como terminado.
   useEffect(() => {
     if (!synth) return
@@ -128,12 +149,7 @@ export function useVoice(onHeard) {
       if (!speakingRef.current) { quietSince = 0; return }
       if (synth.speaking || synth.pending) { quietSince = 0; return }
       if (!quietSince) { quietSince = Date.now(); return }
-      if (Date.now() - quietSince > 600) {
-        speakingRef.current = false
-        speakEndRef.current = Date.now()
-        uttsRef.current = []
-        setSpeaking(false)
-      }
+      if (Date.now() - quietSince > 600) endTurnRef.current()
     }, 300)
     return () => clearInterval(t)
   }, [])
@@ -155,6 +171,7 @@ export function useVoice(onHeard) {
       uttsRef.current = []
       spokenRef.current = ''
     }
+    try { synth.resume() } catch { /* nada */ }
     const gen = genRef.current
     const chunks = splitText(text)
     spokenRef.current += ' ' + normalize(text)
@@ -171,11 +188,7 @@ export function useVoice(onHeard) {
       }
       const done = () => {
         if (gen !== genRef.current) return
-        if (i === chunks.length - 1) {
-          speakingRef.current = false
-          speakEndRef.current = Date.now()
-          setSpeaking(false)
-        }
+        if (i === chunks.length - 1) endTurnRef.current()
       }
       u.onend = done
       u.onerror = done
@@ -187,13 +200,9 @@ export function useVoice(onHeard) {
   // ¿Lo que "escuchamos" es en realidad la app hablándose a sí misma?
   // Mientras habla: cualquier frase que esté en el texto leído se ignora.
   // Justo después: solo se ignoran frases largas (los comandos cortos sí pasan).
-  // Un comando de una sola palabra ("comenzar", "siguiente") siempre se atiende.
-  const isEcho = (t) => {
-    if (t.length < 3 || !spokenRef.current.includes(t)) return false
-    const words = t.split(' ').length
-    if (speakingRef.current) return words >= 2
-    return Date.now() - speakEndRef.current < 700 && words >= 3
-  }
+  // Mientras la app habla no se atienden comandos (salvo "silencio"): así no se activa con su propia voz.
+  // Lo que llegue antes de reiniciar el micrófono también se descarta (puede traer eco).
+  const isEcho = () => speakingRef.current || turnPendingRef.current
 
   const startListening = useCallback(() => {
     if (!Recognition || recRef.current || !enabledRef.current) return
@@ -202,13 +211,17 @@ export function useVoice(onHeard) {
     r.continuous = true
     r.interimResults = true
     r.maxAlternatives = 3
-    r.onstart = () => { setListening(true); setMicError('') }
+    r.onstart = () => {
+      setListening(true)
+      setMicError('')
+      if (turnPendingRef.current) { turnPendingRef.current = false; earcon('turn') }
+    }
     r.onresult = (e) => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const res = e.results[i]
         if (!res.isFinal) {
           // Mostramos lo que va oyendo, para saber que el micrófono funciona.
-          setHeard(res[0].transcript.trim() + '…')
+          if (!speakingRef.current) setHeard(res[0].transcript.trim() + '…')
           continue
         }
         const alts = Array.from(res).map((a) => normalize(a.transcript)).filter(Boolean)
@@ -221,7 +234,7 @@ export function useVoice(onHeard) {
           earcon('ok')
           continue
         }
-        if (isEcho(main)) continue
+        if (isEcho()) continue
         setHeard(res[0].transcript.trim())
         cbRef.current?.(alts, { whileSpeaking: speakingRef.current, raw: res[0].transcript.trim() })
       }
@@ -237,7 +250,7 @@ export function useVoice(onHeard) {
       recRef.current = null
       setListening(false)
       // El navegador corta la escucha tras un silencio: la retomamos.
-      if (enabledRef.current) setTimeout(() => { if (!micBlockedRef.current) startListening() }, 300)
+      if (enabledRef.current) setTimeout(() => { if (!micBlockedRef.current) startListening() }, 250)
     }
     recRef.current = r
     try { r.start() } catch { recRef.current = null }
