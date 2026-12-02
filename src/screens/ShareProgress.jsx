@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Icon, SparkIcon } from '../components/Illustrations.jsx'
 import { createSampleImage } from '../lib/analyzeImage.js'
+import { exercise2Sample } from '../lib/sampleArt.jsx'
 
 export default function ShareProgress({ technique, image, setImage, question, setQuestion, onBack, onAnalyze }) {
   const inputRef = useRef(null)
@@ -30,8 +31,8 @@ export default function ShareProgress({ technique, image, setImage, question, se
     <section className="screen">
       <button className="btn-link" onClick={onBack}><Icon name="arrow-left" size={16} /> Volver al tutorial</button>
       <p className="eyebrow">Paso 4 · Comparte tu avance</p>
-      <h2 className="title">¡Lo lograste! Muéstranos tu escala</h2>
-      <p className="lead narrow">{technique.photoTip} Encuadra la franja para que ocupe casi toda la foto.</p>
+      <h2 className="title">{technique.analyzable ? '¡Lo lograste! Muéstranos tu escala' : '¡Lo lograste! Muéstranos tu ejercicio'}</h2>
+      <p className="lead narrow">{technique.photoTip} {technique.analyzable ? 'Encuadra la franja para que ocupe casi toda la foto.' : 'Que se vea el ejercicio completo.'}</p>
 
       <div className="share-layout">
         <div className="card upload-card">
@@ -48,7 +49,7 @@ export default function ShareProgress({ technique, image, setImage, question, se
               <button id="btn-elegir-foto" className="btn btn-secondary" onClick={() => inputRef.current?.click()}>
                 <Icon name="image" /> Elegir desde mi dispositivo
               </button>
-              <button className="btn-link" onClick={() => setImage(createSampleImage(technique))}>
+              <button className="btn-link" onClick={() => setImage(technique.analyzable ? createSampleImage(technique) : exercise2Sample(technique))}>
                 ¿No tienes una foto? Usa una de ejemplo
               </button>
             </div>

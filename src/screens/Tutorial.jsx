@@ -9,7 +9,7 @@ export default function Tutorial({ technique, step, setStep, attempts, onBack, o
 
   return (
     <section className="screen">
-      <p className="eyebrow">Paso 3 · {technique.name} {attempts > 1 && <span className="tag tag-green">Intento {attempts}</span>}</p>
+      <p className="eyebrow">Paso 3 · {technique.name} · Ejercicio {technique.exerciseNum} {attempts > 1 && <span className="tag tag-green">Intento {attempts}</span>}</p>
       <h2 className="title">{tutorial.title}</h2>
       <p className="lead narrow goal"><Icon name="target" size={18} /> {tutorial.goal}</p>
 

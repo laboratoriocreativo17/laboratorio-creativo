@@ -11,6 +11,13 @@ const QUESTION_WORDS = {
 
 function pickTopic(technique, question, m) {
   const q = (question || '').toLowerCase()
+  // Ejercicio 2: los consejos se eligen solo por la pregunta.
+  if (technique.exerciseNum === 2) {
+    for (const [topic, words] of Object.entries(technique.topics || {})) {
+      if (q && words.some((w) => q.includes(w))) return topic
+    }
+    return 'general'
+  }
   const has = (words = []) => words.some((w) => q.includes(w))
   if (q) {
     if (has(QUESTION_WORDS.saltos)) return 'saltos'
@@ -53,6 +60,14 @@ export function buildChecks(technique, m) {
 }
 
 function buildObservation(technique, m, checks, topic, fromQuestion) {
+  if (technique.exerciseNum === 2) {
+    return [
+      `¡Qué bueno verte en el segundo ejercicio! ${technique.exerciseTitle} es un gran paso después de la escala.`,
+      fromQuestion
+        ? 'En este ejercicio todavía no miramos la foto de forma automática, así que elegimos los consejos según tu pregunta.'
+        : 'En este ejercicio todavía no miramos la foto de forma automática. Si nos haces una pregunta, elegimos consejos más precisos para ti.',
+    ]
+  }
   if (!m) return ['No pudimos leer bien tu foto, así que te dejamos consejos generales para esta técnica.']
   const good = checks.filter((c) => c.ok).length
   const obs = []

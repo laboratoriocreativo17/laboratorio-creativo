@@ -52,7 +52,7 @@ function PhotoReading({ metrics, checks }) {
   )
 }
 
-export default function Feedback({ technique, image, question, metrics, feedback, onPracticeAgain, onFinish }) {
+export default function Feedback({ technique, image, question, metrics, feedback, onPracticeAgain, onExercise2, onShare, onFinish }) {
   const [showInfo, setShowInfo] = useState(false)
 
   return (
@@ -70,7 +70,9 @@ export default function Feedback({ technique, image, question, metrics, feedback
           </button>
           {showInfo && (
             <p className="demo-detail">
-              Buscamos la franja en tu foto, la dividimos en cinco cuadros y comparamos cada uno con el blanco del papel.
+              {technique.analyzable
+                ? 'Buscamos la franja en tu foto, la dividimos en cinco cuadros y comparamos cada uno con el blanco del papel. '
+                : 'En el ejercicio 2 todavía no leemos la foto: elegimos los consejos según tu pregunta. '}
               Todo pasa en tu dispositivo: tu foto no se envía a ningún lado.
             </p>
           )}
@@ -123,6 +125,11 @@ export default function Feedback({ technique, image, question, metrics, feedback
                 </div>
                 <span className="chip"><Icon name="clock" size={14} /> {feedback.nextExercise.duration}</span>
               </div>
+              {technique.exerciseNum === 1 && (
+                <button className="btn btn-secondary btn-sm next-ex-btn" onClick={onExercise2}>
+                  Ir al ejercicio 2: {technique.next[0].title} <Icon name="arrow-right" size={14} />
+                </button>
+              )}
             </Section>
 
             <p className="fb-closing">{feedback.closing}</p>
@@ -130,6 +137,7 @@ export default function Feedback({ technique, image, question, metrics, feedback
 
           <div className="actions-bar">
             <button className="btn btn-secondary" onClick={onPracticeAgain}><Icon name="refresh" /> Volver a practicar</button>
+            <button className="btn btn-secondary" onClick={onShare}><Icon name="users" /> Compartir en la comunidad</button>
             <button className="btn btn-primary" onClick={onFinish}>Finalizar mi práctica <Icon name="check" /></button>
           </div>
         </div>

@@ -46,6 +46,7 @@ export function globalCommands(a) {
     { say: '“silencio” para que deje de hablar', phrases: ['silencio', 'callate', 'basta', 'detente'], run: () => a.stop() },
     { say: '“más despacio” o “más rápido”', phrases: ['mas despacio', 'mas lento', 'habla mas lento', 'despacio'], run: () => a.slower() },
     { phrases: ['mas rapido', 'habla mas rapido', 'rapido'], run: () => a.faster() },
+    { say: '“comunidad” para ver lo que comparten otras personas', phrases: ['comunidad', 'ir a la comunidad', 'ver la comunidad', 'abrir comunidad', 'abrir la comunidad'], run: () => a.openCommunity() },
     { say: '“ir al inicio” para empezar de cero', phrases: ['ir al inicio', 'volver al inicio', 'pantalla de inicio', 'inicio'], run: () => a.home() },
     { say: '“desactivar voz” para apagar el asistente', phrases: ['desactivar voz', 'apagar voz', 'desactivar asistente', 'apagar asistente', 'desactivar el asistente', 'apagar el asistente'], run: () => a.disable() },
   ]
@@ -91,11 +92,14 @@ export function screenScript(s, a) {
     case 'materials':
       return {
         narration:
-          `Elegiste ${t.name}. Vas a necesitar ${t.materials.length} materiales. ` +
+          `Elegiste ${t.name}. Hay dos ejercicios: el 1, escala de cinco tonos, y el 2, ${t.exerciseNum === 2 ? t.exerciseTitle.toLowerCase() : t.next[0].title.toLowerCase()}. ` +
+          `Tienes elegido el ejercicio ${t.exerciseNum}. Para cambiar, di “ejercicio 1” o “ejercicio 2”. ` +
+          `Para este ejercicio vas a necesitar ${t.materials.length} materiales. ` +
           t.materials.map((m) => `${m.name}: ${sentence(m.detail)}`).join(' ') +
           ' Para preparar tu espacio: ' + t.workspaceTips.map(sentence).join(' ') +
           ' Cuando tengas todo a mano, di “listo”. Para cambiar de técnica, di “cambiar técnica”.',
         commands: [
+          { say: '“ejercicio 1” o “ejercicio 2” para elegir', match: (x) => { const n = numberIn(x, ['ejercicio']); return n === 1 || n === 2 ? n : null }, run: (n) => a.chooseExercise(n) },
           { say: '“listo” para empezar el tutorial', phrases: ['listo', 'estoy listo', 'estoy lista', 'comenzar', 'empezar', 'siguiente', 'continuar', 'tengo todo'], run: () => a.startTutorial() },
           { say: '“materiales” para escuchar solo la lista', phrases: ['materiales', 'leer materiales', 'que necesito'], run: () => a.speak(`Necesitas: ${t.materials.map((m) => m.name).join(', ')}.`) },
           { say: '“espacio” para los consejos de cómo preparar tu mesa', phrases: ['espacio', 'preparar espacio', 'prepara tu espacio', 'mesa'], run: () => a.speak(t.workspaceTips.map(sentence).join(' ')) },
@@ -132,7 +136,7 @@ export function screenScript(s, a) {
       const qs = t.questions
       return {
         narration:
-          '¡Lo lograste! Ahora comparte una foto de tu escala. ' + t.photoTip + ' Encuadra la franja para que ocupe casi toda la foto. Si se te dificulta encuadrar, puedes pedirle a alguien que te ayude con la foto. ' +
+          `¡Lo lograste! Ahora comparte una foto de tu ${t.analyzable ? 'escala' : 'ejercicio'}. ` + t.photoTip + (t.analyzable ? ' Encuadra la franja para que ocupe casi toda la foto.' : '') + ' Si se te dificulta encuadrar, puedes pedirle a alguien que te ayude con la foto. ' +
           (s.image
             ? 'Ya tienes una foto lista. '
             : 'Di “subir foto” para elegirla o tomarla con la cámara, o “foto de ejemplo” para probar con una nuestra. ') +
@@ -169,6 +173,42 @@ export function screenScript(s, a) {
       }
     }
 
+    case 'community': {
+      const n = s.list.length
+      const draftOpen = !!s.draft
+      return {
+        narration:
+          'Comunidad. Aquí las personas comparten fotos de sus ejercicios y se dejan comentarios. Es una versión de prueba: las publicaciones de ejemplo son inventadas, y lo que publiques se guarda solo en este navegador. ' +
+          (draftOpen
+            ? 'Tienes abierto el formulario para compartir. ' + (s.draft.image ? 'Ya tiene foto. Di “publicar” o “mi descripción es” y cuenta cómo te fue. ' : 'Falta la foto: di “subir foto” o “foto de ejemplo”. ')
+            : '') +
+          `Hay ${n} ${n === 1 ? 'publicación' : 'publicaciones'}${s.filter !== 'todas' ? ' de esta técnica' : ''}. ` +
+          s.postsSummary(s.list, 0) +
+          ' Di “leer” y un número para escuchar una publicación con sus comentarios, por ejemplo “leer 1”. También: “me gusta 1”, “comentar 1”, el nombre de una técnica para filtrar, o “compartir mi ejercicio”.',
+        commands: [
+          ...(draftOpen
+            ? [
+                { say: '“mi descripción es” y lo que quieras contar', match: (x) => (/^(mi descripcion es|descripcion|quiero contar que)\s+.{3,}/.test(x) ? true : null), run: () => a.captionFromRaw() },
+                { say: '“dictar descripción”', phrases: ['dictar descripcion', 'descripcion', 'escribir descripcion', 'agregar descripcion'], run: () => a.draftCaption() },
+                { say: '“foto de mi práctica”', phrases: ['foto de mi practica', 'usar la foto de mi practica', 'mi foto'], run: () => a.draftPractice() },
+                { say: '“foto de ejemplo”', phrases: ['foto de ejemplo', 'usar ejemplo', 'ejemplo'], run: () => a.draftSample() },
+                { say: '“subir foto”', phrases: ['subir foto', 'elegir foto', 'tomar foto', 'cambiar foto', 'foto'], run: () => a.draftFocusPhoto() },
+                { say: '“publicar”', phrases: ['publicar', 'publicalo', 'enviar', 'listo'], run: () => a.publish() },
+                { say: '“cancelar”', phrases: ['cancelar', 'cancela', 'cerrar'], run: () => a.cancelDraft() },
+              ]
+            : []),
+          { say: '“me gusta” y un número', match: (x) => { const m = x.match(/\bme gusta (?:la )?(?:publicacion )?(?:numero )?(\w+)/); return m ? NUM[m[1]] || null : null }, run: (k) => a.likePost(k) },
+          { say: '“comentar” y un número para dejar un comentario', match: (x) => numberIn(x, ['comentar', 'comentario', 'comenta', 'comentar la', 'comentar publicacion']), run: (k) => a.commentPost(k) },
+          { say: '“leer” y un número para escuchar una publicación', match: (x) => numberIn(x, ['leer', 'lee', 'publicacion', 'abrir', 'escuchar']), run: (k) => a.readPost(k) },
+          { say: '“más publicaciones”', phrases: ['mas publicaciones', 'mas', 'siguientes', 'otras', 'ver mas'], run: () => a.morePosts() },
+          { say: '“todas” para quitar el filtro', phrases: ['todas', 'todas las tecnicas', 'quitar filtro', 'ver todas'], run: () => a.setFilter('todas') },
+          { say: 'el nombre de una técnica para filtrar', match: (x) => (/\b(numero|leer|publicacion|comentar|gusta)\b/.test(x) ? null : techniqueIn(x)), run: (id) => a.setFilter(id) },
+          { say: '“compartir mi ejercicio” para publicar', phrases: ['compartir mi ejercicio', 'compartir', 'publicar mi ejercicio', 'nueva publicacion', 'subir mi ejercicio', 'quiero compartir'], run: () => (draftOpen ? a.speak('El formulario ya está abierto. Di “publicar” cuando quieras.') : a.openComposerVoice()) },
+          { say: '“volver a aprender”', phrases: ['volver a aprender', 'aprender', 'volver', 'atras', 'salir de la comunidad'], run: () => a.backToLearn() },
+        ],
+      }
+    }
+
     case 'analyzing':
       return { narration: 'Estamos revisando tu foto. Esto toma unos segundos.', commands: [] }
 
@@ -183,12 +223,15 @@ export function screenScript(s, a) {
       const next = `Tu próximo reto: ${f.nextExercise.title}. ${sentence(f.nextExercise.description)} Dura ${minutes(f.nextExercise.duration)}.`
       return {
         narration:
-          'Tu acompañante revisó tu práctica. Recuerda que esta es una versión de prueba: la lectura de tus cuadros sí sale de tu foto, y los consejos son ejemplos preparados por el equipo. ' +
+          'Tu acompañante revisó tu práctica. Recuerda que esta es una versión de prueba: ' +
+          (s.metrics ? 'la lectura de tus cuadros sí sale de tu foto, y los consejos son ejemplos preparados por el equipo. ' : 'los consejos son ejemplos preparados por el equipo. ') +
           (s.question.trim() ? `Tu pregunta fue: ${sentence(s.question)} ` : '') +
           reading + f.opener + ' ' + seen + ' ' + diff + ' ' + recs + ' ' + next + ' ' + f.closing +
           ' Di “volver a practicar” para intentarlo de nuevo, o “finalizar”. También puedes pedir una parte, por ejemplo “consejos” o “próximo reto”.',
         commands: [
           { say: '“volver a practicar” para intentarlo de nuevo', phrases: ['volver a practicar', 'practicar de nuevo', 'practicar otra vez', 'repetir practica', 'repetir la practica', 'intentar de nuevo', 'intentarlo de nuevo', 'otro intento'], run: () => a.practiceAgain() },
+          ...(t.exerciseNum === 1 ? [{ say: '“ejercicio 2” para pasar al siguiente ejercicio', phrases: ['ejercicio 2', 'ejercicio dos', 'siguiente ejercicio', 'segundo ejercicio', 'hacer el reto'], run: () => a.startExercise2() }] : []),
+          { say: '“compartir” para publicar tu foto en la comunidad', phrases: ['compartir', 'compartir en la comunidad', 'publicar', 'publicar en la comunidad'], run: () => a.shareFromPractice() },
           { say: '“finalizar” para terminar tu práctica', phrases: ['finalizar', 'finalizar mi practica', 'terminar', 'termine', 'acabar'], run: () => a.go('done') },
           { say: '“mis cuadros” para escuchar cómo se ven', phrases: ['mis cuadros', 'cuadros', 'como se ven mis cuadros', 'lectura', 'foto', 'mi foto'], run: () => a.speak(reading || 'No pudimos leer bien tu foto, así que los consejos son generales.') },
           { say: '“lo que vemos”', phrases: ['lo que vemos', 'que ves', 'que vieron', 'observacion', 'observaciones'], run: () => a.speak(seen) },
@@ -202,12 +245,13 @@ export function screenScript(s, a) {
     case 'done':
       return {
         narration:
-          `¡Bien hecho! Terminaste tu práctica de ${t.name.toLowerCase()}. ` +
+          `¡Bien hecho! Terminaste el ejercicio ${t.exerciseNum} de ${t.name.toLowerCase()}. ` +
           (s.attempts > 1 ? `Llevas ${s.attempts} intentos: así es como se aprende. ` : '') +
           (s.feedback ? `Tu próximo reto sugerido es ${s.feedback.nextExercise.title}. ` : '') +
-          'Di “repetir práctica”, “otra técnica” o “ir al inicio”.',
+          (t.exerciseNum === 1 ? 'Di “ejercicio 2” para seguir con el siguiente ejercicio, o ' : 'Di ') + '“repetir práctica”, “otra técnica” o “ir al inicio”.',
         commands: [
           { say: '“repetir práctica”', phrases: ['repetir practica', 'repetir la practica', 'volver a practicar', 'practicar de nuevo', 'practicar otra vez', 'otro intento'], run: () => a.practiceAgain() },
+          ...(t.exerciseNum === 1 ? [{ say: '“ejercicio 2” para seguir', phrases: ['ejercicio 2', 'ejercicio dos', 'siguiente ejercicio', 'segundo ejercicio'], run: () => a.startExercise2() }] : []),
           { say: '“otra técnica”', phrases: ['otra tecnica', 'probar otra tecnica', 'cambiar tecnica', 'nueva tecnica'], run: () => a.go('technique') },
         ],
       }

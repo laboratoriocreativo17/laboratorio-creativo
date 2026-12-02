@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import { SparkIcon } from '../components/Illustrations.jsx'
 
-const STAGES = [
-  'Recibiendo tu foto…',
-  'Mirando tus cinco cuadros…',
-  'Preparando consejos para ti…',
-]
-
-export default function Analyzing({ image }) {
+export default function Analyzing({ image, technique }) {
+  const STAGES = [
+    'Recibiendo tu foto…',
+    technique?.analyzable === false ? 'Leyendo tu pregunta…' : 'Mirando tus cinco cuadros…',
+    'Preparando consejos para ti…',
+  ]
   const [stage, setStage] = useState(0)
   useEffect(() => {
     const t = setInterval(() => setStage((s) => Math.min(s + 1, STAGES.length - 1)), 1050)

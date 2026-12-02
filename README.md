@@ -74,15 +74,35 @@ src/
 ├── components/
 │   ├── Header.jsx          # marca + indicador de recorrido + botón de voz
 │   ├── VoicePanel.jsx      # panel flotante del asistente de voz
+│   └── Exercise2Art.jsx    # ilustraciones paso a paso del ejercicio 2
 │   └── Illustrations.jsx   # escalas animadas de cada técnica e iconos
 ├── screens/                # una pantalla por archivo
-├── data/techniques.js      # las 6 técnicas: materiales, pasos, preguntas y consejos
+├── data/techniques.js      # las 6 técnicas: ejercicio 1 (materiales, pasos, preguntas y consejos)
+├── data/exercises2.js      # el ejercicio 2 de cada técnica
+├── data/communitySeed.js   # publicaciones de ejemplo de la Comunidad
 └── lib/
     ├── analyzeImage.js     # lectura de la foto + foto de ejemplo
     ├── buildFeedback.js    # arma la retroalimentación simulada
+    ├── community.js        # Comunidad: publicaciones, me gusta y comentarios (guardado local)
+    ├── sampleArt.jsx       # foto de ejemplo del ejercicio 2
     ├── voice.js            # motor de voz: leer en voz alta y escuchar comandos
     └── voiceScript.js      # qué se lee en cada pantalla y qué comandos entiende
 ```
+
+## Dos ejercicios por técnica
+
+1. **Escala de cinco tonos**: la base. La app lee la foto y revisa los cinco cuadros.
+2. **Un segundo reto** que aplica la escala: esfera con luz y sombra (grafito), degradado de dos colores (acuarela), taza con luz y sombra (café), esfera con puntos (puntillismo), tu primera hoja (esténcil) y estampa una forma propia (serigrafía).
+
+El ejercicio se elige en la pantalla de materiales. En el ejercicio 2 la foto todavía **no** se lee de forma automática: los consejos son de ejemplo y se eligen según la pregunta de la persona, y así se le dice.
+
+## Comunidad (versión de prueba)
+
+Pestaña **Comunidad** en el encabezado: las personas comparten una foto de su ejercicio, dan “me gusta” y comentan. También se puede compartir directo desde los consejos o desde el final de la práctica.
+
+- Las publicaciones marcadas como **“Ejemplo”** son inventadas para mostrar la idea.
+- Como GitHub Pages no guarda datos, lo que cada persona publica o comenta se queda **solo en su navegador** (localStorage). Para una comunidad compartida de verdad haría falta una base de datos (por ejemplo, Supabase o Firebase).
+- Con el asistente de voz: “comunidad”, “leer 2”, “me gusta 2”, “comentar 2”, “más publicaciones”, el nombre de una técnica para filtrar, “compartir mi ejercicio”, “mi descripción es…”, “publicar”.
 
 ## Accesibilidad: asistente de voz
 

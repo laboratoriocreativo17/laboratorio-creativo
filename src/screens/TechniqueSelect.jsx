@@ -7,7 +7,7 @@ export default function TechniqueSelect({ onBack, onChoose }) {
       <button className="btn-link" onClick={onBack}><Icon name="arrow-left" size={16} /> Volver</button>
       <p className="eyebrow">Paso 1 · Elige una técnica</p>
       <h2 className="title">¿Con qué quieres experimentar hoy?</h2>
-      <p className="lead narrow">Todas las técnicas empiezan con el mismo ejercicio: una escala de cinco cuadros que va de lo más suave a lo más intenso. Elige la que más te llame.</p>
+      <p className="lead narrow">Todas las técnicas empiezan con el mismo ejercicio: una escala de cinco cuadros que va de lo más suave a lo más intenso. Después puedes seguir con un segundo ejercicio para aplicar lo aprendido. Elige la que más te llame.</p>
 
       <div className="technique-grid">
         {techniques.map((t) => (
@@ -20,6 +20,7 @@ export default function TechniqueSelect({ onBack, onChoose }) {
               <div className="meta">
                 <span className="chip"><Icon name="level" size={14} /> {t.level}</span>
                 <span className="chip"><Icon name="clock" size={14} /> {t.duration}</span>
+                <span className="chip"><Icon name="layers" size={14} /> 2 ejercicios</span>
               </div>
               <p>{t.description}</p>
               <p className="sr-only">Materiales: {t.materials.map((m) => m.name).join(', ')}.</p>

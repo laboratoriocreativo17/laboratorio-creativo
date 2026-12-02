@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { Exercise2Art } from './Exercise2Art.jsx'
 import { Circle, CreditCard, Frame, Layers, Square, Scissors, Ruler, PenLine, CupSoda, Coffee, Droplets, Paintbrush, Palette, FileText, StickyNote, Eraser, PenTool, Pencil as PencilIcon, Sparkles } from 'lucide-react'
 
 const LucideIcons = { Circle, CreditCard, Frame, Layers, Square, Scissors, Ruler, PenLine, CupSoda, Coffee, Droplets, Paintbrush, Palette, FileText, StickyNote, Eraser, PenTool, Pencil: PencilIcon, Sparkles }
@@ -260,6 +261,13 @@ export function TechniqueArt({ technique }) {
 
 /* Referencia visual animada de cada paso del tutorial */
 export function StepVisual({ technique, step }) {
+  if (technique.exerciseNum === 2) {
+    return (
+      <div className="step-visual ex2-visual" aria-hidden="true" key={step}>
+        <Exercise2Art technique={technique} step={step} />
+      </div>
+    )
+  }
   const visual = STATES[step] || 'unify'
   return (
     <div className={`step-visual step-visual--${visual}`} aria-hidden="true">
@@ -309,6 +317,13 @@ export function Icon({ name, size = 18 }) {
     case 'volume': return <svg {...p}><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13" /></svg>
     case 'pause': return <svg {...p}><path d="M9 5v14M15 5v14" /></svg>
     case 'help': return <svg {...p}><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" /></svg>
+    case 'layers': return <svg {...p}><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5" /></svg>
+    case 'heart': return <svg {...p}><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3.2 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.5 0 5.5 3.7 3.9 6.9C19 15.6 12 20 12 20z" /></svg>
+    case 'comment': return <svg {...p}><path d="M4 5h16v11H9l-5 4V5z" /></svg>
+    case 'users': return <svg {...p}><circle cx="9" cy="8" r="3.2" /><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5" /><circle cx="17" cy="9" r="2.5" /><path d="M16 14c2.6 0 4.4 1.5 5 4" /></svg>
+    case 'plus': return <svg {...p}><path d="M12 5v14M5 12h14" /></svg>
+    case 'send': return <svg {...p}><path d="M4 12l16-7-6 16-3-7-7-2z" /></svg>
+    case 'book': return <svg {...p}><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z" /><path d="M8 7h7" /></svg>
     case 'target': return <svg {...p}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /></svg>
     default: return null
   }
