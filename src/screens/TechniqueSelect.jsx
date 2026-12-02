@@ -12,7 +12,7 @@ export default function TechniqueSelect({ onBack, onChoose }) {
       <div className="technique-grid">
         {techniques.map((t) => (
           <article key={t.id} className="card technique-tile" style={{ '--tc': t.color }}>
-            <div className="technique-media">
+            <div className="technique-media" aria-hidden="true">
               <TechniqueArt technique={t} />
             </div>
             <div className="technique-body">
@@ -22,13 +22,14 @@ export default function TechniqueSelect({ onBack, onChoose }) {
                 <span className="chip"><Icon name="clock" size={14} /> {t.duration}</span>
               </div>
               <p>{t.description}</p>
-              <div className="mini-materials" aria-label="Materiales">
+              <p className="sr-only">Materiales: {t.materials.map((m) => m.name).join(', ')}.</p>
+              <div className="mini-materials" aria-hidden="true">
                 {t.materials.slice(0, 4).map((m) => (
                   <span key={m.name} title={m.name}><MaterialIcon icon={m.icon} color={t.color} size={16} /></span>
                 ))}
                 {t.materials.length > 4 && <span className="more">+{t.materials.length - 4}</span>}
               </div>
-              <button className="btn btn-primary" onClick={() => onChoose(t.id)}>
+              <button className="btn btn-primary" onClick={() => onChoose(t.id)} aria-label={`Aprender ${t.name}`}>
                 Aprender esta técnica <Icon name="arrow-right" />
               </button>
             </div>

@@ -430,3 +430,66 @@ textarea:focus { outline: none; border-color: var(--lilac); box-shadow: 0 0 0 4p
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Accesibilidad: asistente de voz ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.voice-toggle {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 10px 7px 12px; border-radius: 999px; border: 1.5px solid var(--lavender-2);
+  background: var(--paper); color: var(--violet-deep); font: 600 0.82rem var(--sans); cursor: pointer;
+  transition: all 0.3s var(--ease);
+}
+.voice-toggle:hover { background: var(--lavender); }
+.voice-toggle kbd { font: 600 0.68rem var(--sans); color: var(--ink-3); background: var(--cream); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; }
+.voice-toggle.is-on { background: var(--violet); border-color: var(--violet); color: #fff; }
+.voice-toggle.is-on kbd { background: rgba(255,255,255,0.15); border-color: transparent; color: #fff; }
+.header .journey { order: 2; }
+.header .voice-toggle { order: 3; }
+
+.voice-callout {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  background: var(--lavender); border-radius: var(--radius-sm); padding: 14px 16px; margin: 0 0 26px; max-width: 620px;
+}
+.voice-callout > div { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 2px; font-size: 0.9rem; color: var(--ink-2); }
+.voice-callout strong { color: var(--violet-deep); }
+.vc-icon { width: 40px; height: 40px; border-radius: 50%; background: var(--paper); color: var(--violet); display: grid; place-items: center; flex: none; }
+
+.voice-panel {
+  position: fixed; right: 20px; bottom: 20px; z-index: 50; width: min(340px, calc(100vw - 32px));
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lg);
+  padding: 14px; animation: vp-in 0.4s var(--ease);
+}
+@keyframes vp-in { from { opacity: 0; transform: translateY(12px); } }
+.vp-head { display: flex; align-items: flex-start; gap: 12px; }
+.vp-orb { position: relative; width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--lavender); color: var(--violet); }
+.is-listening .vp-orb, .is-dictating .vp-orb { background: var(--green); color: var(--green-ink); }
+.is-listening .vp-orb::after, .is-dictating .vp-orb::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--green-mid); animation: vp-pulse 1.6s ease-out infinite; }
+.is-dictating .vp-orb::after { animation-duration: 0.9s; }
+.is-speaking .vp-orb { background: var(--violet); color: #fff; }
+.is-speaking .vp-orb::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid var(--lilac); animation: vp-pulse 1s ease-out infinite; }
+.is-off .vp-orb { background: var(--cream); color: var(--ink-3); }
+@keyframes vp-pulse { from { transform: scale(0.9); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+.vp-status { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vp-status strong { font-size: 0.95rem; }
+.vp-heard { font-size: 0.82rem; color: var(--ink-3); overflow-wrap: anywhere; }
+.vp-icon { width: 30px; height: 30px; border-radius: 50%; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; display: grid; place-items: center; font-size: 1.1rem; }
+.vp-icon:hover { background: var(--lavender); }
+.vp-actions { display: flex; align-items: center; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.vp-rate { margin-left: auto; display: flex; align-items: center; gap: 2px; font-size: 0.8rem; color: var(--ink-2); }
+.vp-toggle { margin-top: 10px; background: none; border: 0; padding: 4px 0; color: var(--violet); font: 600 0.82rem var(--sans); cursor: pointer; }
+.vp-list { margin: 6px 0 0; padding: 10px 12px 10px 28px; background: var(--cream); border-radius: var(--radius-sm); font-size: 0.84rem; color: var(--ink-2); max-height: 220px; overflow: auto; display: grid; gap: 4px; }
+
+.voice-target { outline: 3px solid var(--green-ink) !important; outline-offset: 4px; animation: vt-pulse 1s ease-in-out 4; }
+@keyframes vt-pulse { 50% { outline-offset: 8px; } }
+
+@media (max-width: 720px) {
+  .voice-toggle span, .voice-toggle kbd { display: none; }
+  .voice-toggle { padding: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vp-orb::after, .voice-target, .voice-panel { animation: none !important; }
+}
+/* El foco que ponemos en los títulos al cambiar de pantalla es para lectores de pantalla: no hace falta el recuadro */
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
+.app.voice-on .main { padding-bottom: 190px; }

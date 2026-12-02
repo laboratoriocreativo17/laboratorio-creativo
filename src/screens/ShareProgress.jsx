@@ -45,7 +45,7 @@ export default function ShareProgress({ technique, image, setImage, question, se
               <div className="dropzone-icon"><Icon name="upload" size={26} /></div>
               <strong>Arrastra tu foto aquí</strong>
               <span>o</span>
-              <button className="btn btn-secondary" onClick={() => inputRef.current?.click()}>
+              <button id="btn-elegir-foto" className="btn btn-secondary" onClick={() => inputRef.current?.click()}>
                 <Icon name="image" /> Elegir desde mi dispositivo
               </button>
               <button className="btn-link" onClick={() => setImage(createSampleImage(technique))}>
@@ -57,7 +57,7 @@ export default function ShareProgress({ technique, image, setImage, question, se
               <img src={image} alt={`Vista previa de tu práctica de ${technique.name.toLowerCase()}`} />
               <div className="preview-actions">
                 <span className="tag tag-green"><Icon name="check" size={12} /> Foto lista</span>
-                <button className="btn btn-ghost btn-sm" onClick={() => inputRef.current?.click()}>Cambiar foto</button>
+                <button id="btn-elegir-foto" className="btn btn-ghost btn-sm" onClick={() => inputRef.current?.click()}>Cambiar foto</button>
                 <button className="btn btn-ghost btn-sm" onClick={() => setImage(null)} aria-label="Quitar foto"><Icon name="close" size={16} /></button>
               </div>
             </div>
@@ -76,6 +76,7 @@ export default function ShareProgress({ technique, image, setImage, question, se
           <label htmlFor="question" className="small-title">¿Tienes alguna duda? <span className="optional">(opcional)</span></label>
           <textarea
             id="question"
+            aria-describedby="question-help"
             rows={4}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
@@ -83,7 +84,7 @@ export default function ShareProgress({ technique, image, setImage, question, se
             maxLength={400}
           />
           <div className="char-count">{question.length}/400</div>
-          <p className="hint">Ideas para preguntar:</p>
+          <p className="hint" id="question-help">Ideas para preguntar:</p>
           <div className="suggestions">
             {technique.questions.map((q) => (
               <button key={q} className="suggestion" onClick={() => setQuestion(q)}>{q}</button>

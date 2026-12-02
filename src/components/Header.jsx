@@ -8,7 +8,7 @@ const PHASES = [
   { label: 'Retroalimentación', screens: ['analyzing', 'feedback'] },
 ]
 
-export default function Header({ screen, onHome }) {
+export default function Header({ screen, onHome, voiceOn, onToggleVoice }) {
   const current = screen === 'done' ? PHASES.length : PHASES.findIndex((p) => p.screens.includes(screen))
   return (
     <header className="header">
@@ -17,6 +17,17 @@ export default function Header({ screen, onHome }) {
           <span /><span /><span />
         </span>
         <span className="brand-name">Laboratorio <em>Creativo</em></span>
+      </button>
+      <button
+        className={`voice-toggle ${voiceOn ? 'is-on' : ''}`}
+        onClick={onToggleVoice}
+        aria-pressed={voiceOn}
+        aria-label="Asistente de voz"
+        title="Atajo de teclado: Alt + V"
+      >
+        <Icon name={voiceOn ? 'mic' : 'volume'} size={16} />
+        <span>{voiceOn ? 'Voz activada' : 'Asistente de voz'}</span>
+        <kbd aria-hidden="true">Alt V</kbd>
       </button>
       {screen !== 'welcome' && (
         <nav className="journey" aria-label="Recorrido de la práctica">

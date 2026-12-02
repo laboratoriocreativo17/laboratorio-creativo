@@ -72,14 +72,30 @@ src/
 ├── main.jsx
 ├── styles.css              # sistema visual completo (paleta, tarjetas, animaciones)
 ├── components/
-│   ├── Header.jsx          # marca + indicador de recorrido
+│   ├── Header.jsx          # marca + indicador de recorrido + botón de voz
+│   ├── VoicePanel.jsx      # panel flotante del asistente de voz
 │   └── Illustrations.jsx   # escalas animadas de cada técnica e iconos
 ├── screens/                # una pantalla por archivo
 ├── data/techniques.js      # las 6 técnicas: materiales, pasos, preguntas y consejos
 └── lib/
     ├── analyzeImage.js     # lectura de la foto + foto de ejemplo
-    └── buildFeedback.js    # arma la retroalimentación simulada
+    ├── buildFeedback.js    # arma la retroalimentación simulada
+    ├── voice.js            # motor de voz: leer en voz alta y escuchar comandos
+    └── voiceScript.js      # qué se lee en cada pantalla y qué comandos entiende
 ```
+
+## Accesibilidad: asistente de voz
+
+Pensado para que una persona ciega o con baja visión pueda hacer todo el recorrido sin mirar la pantalla.
+
+- **Cómo se activa:** botón “Asistente de voz” arriba a la derecha (es lo primero al navegar con Tab), la tarjeta de la bienvenida o el atajo **Alt + V**.
+- **Qué hace:** lee en voz alta cada pantalla y cada paso del tutorial, y escucha comandos en español. Suena un tono corto cuando entiende y otro cuando no.
+- **Comandos en cualquier pantalla:** “ayuda”, “repetir”, “silencio”, “más despacio” / “más rápido”, “ir al inicio”, “desactivar voz”.
+- **Comandos por pantalla (ejemplos):** “comenzar” · “qué es acuarela” / “grafito” · “listo” · “siguiente”, “anterior”, “ir al paso 3”, “consejo” · “subir foto”, “foto de ejemplo”, “mi pregunta es…”, “dictar pregunta”, “idea 2”, “analizar” · “consejos”, “próximo reto”, “volver a practicar”, “finalizar”.
+- **Teclado:** Escape silencia la voz y Alt + R repite la pantalla.
+- **Foto:** por seguridad el navegador no deja abrir la cámara solo con la voz. El comando “subir foto” deja el botón seleccionado y basta con presionar Enter.
+- **Navegadores:** leer en voz alta funciona en casi todos. Los comandos de voz necesitan Chrome, Edge o Safari (Firefox no los soporta) y permiso para el micrófono. En Chrome el reconocimiento de voz lo hace el navegador con su propio servicio.
+- **Lectores de pantalla:** al cambiar de pantalla el foco pasa al título, las ilustraciones decorativas están ocultas para el lector y los botones tienen nombres claros. Si la persona ya usa un lector de pantalla (NVDA, VoiceOver, TalkBack), puede dejar el asistente apagado para que no hablen los dos a la vez.
 
 ## Publicar en GitHub Pages
 

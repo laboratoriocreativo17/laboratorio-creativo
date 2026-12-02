@@ -262,7 +262,7 @@ export function TechniqueArt({ technique }) {
 export function StepVisual({ technique, step }) {
   const visual = STATES[step] || 'unify'
   return (
-    <div className={`step-visual step-visual--${visual}`}>
+    <div className={`step-visual step-visual--${visual}`} aria-hidden="true">
       <ScaleArt technique={technique} state={visual} showTool />
     </div>
   )
@@ -304,6 +304,11 @@ export function Icon({ name, size = 18 }) {
     case 'info': return <svg {...p}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
     case 'image': return <svg {...p}><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="9" cy="9" r="2" /><path d="M21 15l-5-5L5 21" /></svg>
     case 'close': return <svg {...p}><path d="M6 6l12 12M18 6L6 18" /></svg>
+    case 'mic': return <svg {...p}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" /></svg>
+    case 'mic-off': return <svg {...p}><path d="M3 3l18 18M9 9v2a3 3 0 0 0 5 2.2M15 9.3V6a3 3 0 0 0-5.7-1.3M5 11a7 7 0 0 0 11.5 5.3M19 11a7 7 0 0 1-.5 2.6M12 18v3M8 21h8" /></svg>
+    case 'volume': return <svg {...p}><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13" /></svg>
+    case 'pause': return <svg {...p}><path d="M9 5v14M15 5v14" /></svg>
+    case 'help': return <svg {...p}><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" /></svg>
     case 'target': return <svg {...p}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /></svg>
     default: return null
   }

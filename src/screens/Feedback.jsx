@@ -27,7 +27,8 @@ function PhotoReading({ metrics, checks }) {
   return (
     <div className="reading">
       <h4 className="reading-title">Así vemos tus cuadros</h4>
-      <div className="swatches">
+      <p className="sr-only">Tus cinco cuadros, del más suave al más intenso:</p>
+      <div className="swatches" aria-hidden="true">
         {metrics.segments.map((s, i) => (
           <div key={i} className="swatch-cell">
             <span className="swatch-box" style={{ background: s.color }} />
